@@ -33,10 +33,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
 
+      
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
           python -m pip install buildozer Cython==0.29.34
+
+          python - <<'PY'
+          from pathlib import Path
+          import buildozer.targets.android as android
+
+          file = Path(android.__file__)
+          source = file.read_text()
+
+          old = "            build_tools_versions.append(parse(version))"
+          new = """            if not any(tag in version.lower() for tag in ("rc", "preview", "beta", "alpha")):
+                build_tools_versions.append(parse(version))"""
+
+          if old not in source:
+              raise SystemExit("Could not find the Buildozer code to update.")
+
+          file.write_text(source.replace(old, new, 1))
+          print("Build Tools preview filter installed.")
+          PY
+
 
       - name: Build Android APK
         run: |
