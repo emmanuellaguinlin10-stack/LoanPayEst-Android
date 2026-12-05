@@ -12,6 +12,12 @@ version = 1.0.0
 requirements = python3,kivy
 p4a.branch = develop
 
+android.api = 35
+android.minapi = 24
+android.archs = arm64-v8a
+android.accept_sdk_license = True
+android.skip_update = True
+
 orientation = portrait
 fullscreen = 0
 
