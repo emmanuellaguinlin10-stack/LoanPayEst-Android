@@ -22,3 +22,8 @@ android.accept_sdk_license = True
 
 log_level = 2
 warn_on_root = 1
+
+android.api = 35
+android.sdk_path = /usr/local/lib/android/sdk
+android.skip_update = True
+android.accept_sdk_license = True
