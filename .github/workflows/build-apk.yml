@@ -45,7 +45,7 @@ jobs:
       - name: Build Android APK
         run: |
           yes | buildozer -v android debug
-           - name: Install Android SDK command-line tools
+     - name: Install Android SDK command-line tools
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/cmdline-tools" "$SDK/tools/bin"
