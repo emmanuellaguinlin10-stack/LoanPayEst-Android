@@ -47,26 +47,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: LoanPayEst-Android-APK
-          path: bin/*.apk
-          
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
- -     - name: Install Android SDK for Buildozer
-        run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK/cmdline-tools"
-          cd "$SDK/cmdline-tools"
-          curl -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q tools.zip
-          mkdir -p "$SDK/tools/bin"
-          ln -sf "$SDK/cmdline-tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
-          export ANDROID_HOME="$SDK"
-          export PATH="$SDK/cmdline-tools/bin:$PATH"
-          yes | sdkmanager --sdk_root="$SDK" --licenses
-          sdkmanager --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          path: bin/*.apk          
