@@ -31,22 +31,45 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+          sudo apt-get install -y \
+            git zip unzip autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev \
+            libtinfo5 cmake libffi-dev libssl-dev \
+            build-essential ccache
 
-      
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
           python -m pip install buildozer Cython==0.29.34
 
-      - name: Build Android APK
-        run: |
-          buildozer -v android debug
+          python - <<'PY'
+          from pathlib import Path
+          import buildozer.targets.android as android
+
+          path = Path(android.__file__)
+          lines = path.read_text().splitlines()
+
+          for i, line in enumerate(lines):
+              if "build_tools_versions.append(parse(version))" in line:
+                  indent = line[:len(line) - len(line.lstrip())]
+                  lines[i:i+1] = [
+                      indent + "if not any(tag in version.lower() for tag in ('rc', 'preview', 'beta', 'alpha')):",
+                      indent + "    " + line.lstrip()
+                  ]
+                  break
+          else:
+              raise RuntimeError("Could not find Buildozer version-selection line")
+
+          path.write_text("\n".join(lines) + "\n")
+          print("Preview versions filtered successfully.")
+          PY
+
+      - name: Build APK
+        run: buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LoanPayEst-Android-APK
+          name: LoanPayEst-APK
           path: bin/*.apk
           if-no-files-found: error
-
